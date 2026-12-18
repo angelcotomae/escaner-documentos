@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>Escáner de Documentos</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- Librería para crear el PDF (se guarda en memoria para usar sin conexión) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+</head>
+<body>
+
+<header class="top">
+  <h1>Escáner de Documentos</h1>
+  <span id="cvStatus" class="chip">Cargando motor…</span>
+  <button id="btnInstall" class="btn small" hidden>Instalar aplicación</button>
+  <button id="btnHome" class="icon-btn" aria-label="Carpetas">📁</button>
+  <button id="btnSettings" class="icon-btn" aria-label="Ajustes">⚙️</button>
+</header>
+
+<nav class="steps" id="stepsNav" aria-label="Pasos" hidden>
+  <div class="step" data-step="1"><b>1</b><span>Capturar</span></div>
+  <div class="step" data-step="2"><b>2</b><span>Filtro y firma</span></div>
+  <div class="step" data-step="3"><b>3</b><span>Guardar</span></div>
+</nav>
+
+<main>
+  <!-- ============ INICIO: CARPETAS Y SUBCARPETAS ============ -->
+  <section id="home" class="view">
+    <div id="crumbs" class="crumbs"></div>
+
+    <div id="homeActions" class="bar">
+      <button id="btnScan" class="btn primary">📷 Escanear</button>
+      <button id="btnUploadFile" class="btn">⬆ Subir vídeo o archivo</button>
+      <button id="btnMkdir" class="btn">📁➕ Nueva carpeta</button>
+      <input type="file" id="inAny" accept="video/*,image/*,application/pdf" hidden>
+    </div>
+
+    <div id="pickBar" class="card" hidden>
+      <p class="lead" id="pickMsg">Elige la carpeta donde guardar</p>
+      <button id="btnPickHere" class="btn ok big">✔ Guardar aquí</button>
+      <button id="btnPickCancel" class="btn">Cancelar</button>
+    </div>
+
+    <div id="folderList" class="list"></div>
+  </section>
+
+  <!-- ============ PASO 1: CAPTURAR Y AJUSTAR ============ -->
+  <section id="step1" class="view" hidden>
+    <div id="emptyCapture" class="capture-empty">
+      <p class="lead">Fotografía el documento o súbelo desde el ordenador.</p>
+      <button id="btnCamera" class="btn primary big">📷 Hacer foto</button>
+      <button id="btnUpload" class="btn big">🖼️ Subir foto o archivo</button>
+      <button id="btnBackPages" class="btn" hidden>↩ Volver a mis páginas</button>
+      <button id="btnCancelCapture" class="btn">📁 Volver a las carpetas</button>
+      <input type="file" id="inCamera" accept="image/*" capture="environment" hidden>
+      <input type="file" id="inFile" accept="image/*" hidden>
+    </div>
+
+    <div id="editorWrap" hidden>
+      <div class="editor" id="editor">
+        <canvas id="cropCanvas"></canvas>
+        <canvas id="magnifier" class="magnifier" width="120" height="120" hidden></canvas>
+      </div>
+      <p class="hint">Arrastra los 4 círculos hasta las esquinas del documento.</p>
+      <div class="bar">
+        <button id="btnRedetect" class="btn">🔍 Detectar de nuevo</button>
+        <button id="btnRetake" class="btn">✖ Otra foto</button>
+        <button id="btnCropOk" class="btn primary">Recortar y seguir ➜</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PASO 2: FILTRO Y FIRMA ============ -->
+  <section id="step2" class="view" hidden>
+    <div class="thumbs" id="thumbs"></div>
+    <div class="stage-box"><div class="stage" id="stage"></div></div>
+
+    <div class="chips" id="filters">
+      <button class="chip-btn" data-filter="original">Original</button>
+      <button class="chip-btn" data-filter="magic">✨ Color mejorado</button>
+      <button class="chip-btn" data-filter="bw">📄 Documento nítido</button>
+    </div>
+
+    <div class="bar">
+      <button id="btnAddPage" class="btn">➕ Otra página</button>
+      <button id="btnDelPage" class="btn">🗑 Quitar página</button>
+      <button id="btnSign" class="btn">✍️ Firma</button>
+      <button id="btnToSave" class="btn primary">Guardar ➜</button>
+    </div>
+  </section>
+
+  <!-- ============ PASO 3: GUARDAR EN DRIVE ============ -->
+  <section id="step3" class="view" hidden>
+    <div id="saveForm" class="card">
+      <label for="docName">Nombre del documento</label>
+      <input id="docName" type="text" autocomplete="off" placeholder="Ej.: Contrato de alquiler">
+      <div class="dest">
+        <span id="destPath">📁 Inicio</span>
+        <button id="btnChangeDest" class="btn small">Cambiar carpeta</button>
+      </div>
+      <p id="saveSummary" class="hint"></p>
+      <button id="btnSave" class="btn ok big">☁️ Guardar en Google Drive</button>
+      <button id="btnDownload" class="btn">⬇ Solo descargar el PDF</button>
+      <button id="btnBackEdit" class="btn">⬅ Volver a las páginas</button>
+    </div>
+
+    <div id="saveDone" class="card" hidden>
+      <div class="big-check">✔</div>
+      <h2>¡Guardado en Drive!</h2>
+      <p id="doneName" class="hint"></p>
+      <a id="doneLink" class="btn primary big" target="_blank" rel="noopener">Abrir en Google Drive</a>
+      <button id="btnNew" class="btn big">📁 Volver a las carpetas</button>
+    </div>
+  </section>
+</main>
+
+<!-- ============ HOJA DE FIRMAS ============ -->
+<dialog id="sigSheet">
+  <div class="sheet-head">
+    <h2>Firma</h2>
+    <button id="sigClose" class="icon-btn" aria-label="Cerrar">✕</button>
+  </div>
+  <div class="tabs">
+    <button class="tab on" data-tab="lib">Guardadas</button>
+    <button class="tab" data-tab="draw">Dibujar</button>
+    <button class="tab" data-tab="scan">Foto de firma</button>
+  </div>
+
+  <div class="tabpane" id="tab-lib">
+    <div id="sigLib" class="siglib"></div>
+    <p id="sigLibEmpty" class="hint">Aún no hay firmas guardadas. Crea una en «Dibujar» o «Foto de firma».</p>
+  </div>
+
+  <div class="tabpane" id="tab-draw" hidden>
+    <canvas id="padCanvas" width="900" height="360" class="pad"></canvas>
+    <div class="bar">
+      <button class="btn swatch" data-ink="#111827" style="--c:#111827" aria-label="Tinta negra"></button>
+      <button class="btn swatch" data-ink="#0b2a7a" style="--c:#0b2a7a" aria-label="Tinta azul"></button>
+      <button id="padClear" class="btn">Borrar</button>
+      <button id="padUse" class="btn primary">Guardar y usar</button>
+    </div>
+  </div>
+
+  <div class="tabpane" id="tab-scan" hidden>
+    <p class="hint">Firma en un papel blanco, haz la foto con buena luz y se quitará el fondo solo.</p>
+    <button id="scanCam" class="btn primary big">📷 Fotografiar firma</button>
+    <button id="scanFile" class="btn big">🖼️ Subir foto de firma</button>
+    <input type="file" id="inSigCam" accept="image/*" capture="environment" hidden>
+    <input type="file" id="inSigFile" accept="image/*" hidden>
+    <div id="scanPreviewBox" class="checker" hidden><img id="scanPreview" alt="Firma sin fondo"></div>
+    <button id="scanUse" class="btn ok big" hidden>Guardar y usar</button>
+  </div>
+</dialog>
+
+<!-- ============ MENÚ DE UN ELEMENTO ============ -->
+<dialog id="itemDlg">
+  <div class="sheet-head">
+    <h2 id="itemTitle">Opciones</h2>
+    <button id="itemClose" class="icon-btn" aria-label="Cerrar">✕</button>
+  </div>
+  <button id="itRename" class="btn big">✏️ Cambiar nombre</button>
+  <button id="itMove" class="btn big">📂 Mover a otra carpeta</button>
+  <button id="itDelete" class="btn big danger">🗑 Borrar (va a la papelera)</button>
+</dialog>
+
+<!-- ============ AJUSTES ============ -->
+<dialog id="settingsDlg">
+  <div class="sheet-head">
+    <h2>Ajustes de Google Drive</h2>
+    <button id="setClose" class="icon-btn" aria-label="Cerrar">✕</button>
+  </div>
+  <label for="setUrl">Dirección de la aplicación web de Google (Apps Script)</label>
+  <!-- Se guarda solo en este dispositivo -->
+
+  <input id="setUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec">
+  <label for="setToken">Clave de seguridad (la misma del script)</label>
+  <input id="setToken" type="text" autocomplete="off" placeholder="Clave">
+  <button id="setSave" class="btn primary big">Guardar ajustes</button>
+</dialog>
+
+<div id="busy" hidden><div class="spin"></div><p id="busyMsg">Procesando…</p></div>
+<div id="toast" hidden></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

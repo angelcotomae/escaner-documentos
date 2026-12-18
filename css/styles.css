@@ -1,0 +1,143 @@
+/* ===== Escáner Clínica · estilos (modo oscuro, botones grandes) ===== */
+:root{
+  --bg:#0f172a; --panel:#1e293b; --panel2:#334155; --text:#f1f5f9; --muted:#94a3b8;
+  --accent:#38bdf8; --ok:#22c55e; --danger:#ef4444; --r:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px}
+body{min-height:100dvh;display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+
+/* Cabecera y pasos */
+.top{display:flex;align-items:center;gap:10px;padding:12px 16px}
+.top h1{font-size:1.15rem;margin:0;flex:1}
+.chip{font-size:.75rem;color:var(--muted);background:var(--panel);padding:4px 10px;border-radius:99px}
+.chip.ready{color:var(--ok)}
+.icon-btn{background:none;border:0;color:var(--text);font-size:1.4rem;min-width:48px;min-height:48px;border-radius:12px;cursor:pointer}
+.icon-btn:active{background:var(--panel)}
+.steps{display:flex;gap:8px;padding:0 16px 8px}
+.step{flex:1;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;
+  background:var(--panel);color:var(--muted);font-size:.85rem}
+.step b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--panel2);font-size:.8rem}
+.step.active{color:var(--text);outline:2px solid var(--accent)}
+.step.active b{background:var(--accent);color:#04202e}
+.step.done b{background:var(--ok);color:#04210f}
+
+main{flex:1;padding:8px 16px 24px;width:100%;max-width:900px;margin:0 auto}
+.view{display:flex;flex-direction:column;gap:14px}
+
+/* Botones */
+.btn{min-height:56px;padding:0 20px;border:0;border-radius:var(--r);font-size:1rem;font-weight:600;
+  background:var(--panel2);color:var(--text);cursor:pointer;transition:transform .08s,filter .15s;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn:active{transform:scale(.96);filter:brightness(1.2)}
+.btn.primary{background:var(--accent);color:#04202e}
+.btn.ok{background:var(--ok);color:#04210f}
+.btn.big{min-height:72px;font-size:1.15rem;width:100%}
+.btn.small{min-height:40px;font-size:.85rem;padding:0 14px}
+.btn:disabled{opacity:.5}
+.bar{display:flex;flex-wrap:wrap;gap:10px}
+.bar .btn{flex:1 1 140px}
+.hint{color:var(--muted);margin:0;font-size:.92rem}
+.lead{font-size:1.1rem;margin:8px 0}
+
+/* Paso 1 */
+.capture-empty{display:flex;flex-direction:column;gap:14px;padding-top:20px}
+.editor{position:relative;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.editor canvas#cropCanvas{display:block;border-radius:12px;touch-action:none}
+.magnifier{position:absolute;width:120px;height:120px;border-radius:50%;border:3px solid var(--accent);
+  box-shadow:0 6px 20px #000a;pointer-events:none;background:#000}
+
+/* Paso 2 */
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.thumbs button{flex:0 0 auto;width:56px;height:72px;padding:0;border:2px solid transparent;border-radius:10px;
+  overflow:hidden;background:var(--panel);cursor:pointer}
+.thumbs button.on{border-color:var(--accent)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.stage-box{display:flex;justify-content:center}
+.stage{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;
+  box-shadow:0 8px 30px #0008;background:#fff}
+.stage canvas{display:block;width:100%;height:auto}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip-btn{flex:1 1 120px;min-height:52px;border:2px solid var(--panel2);background:var(--panel);color:var(--text);
+  border-radius:var(--r);font-size:.95rem;font-weight:600;cursor:pointer}
+.chip-btn.on{border-color:var(--accent);background:#0c4a6e}
+
+/* Firma estampada */
+.stamp{position:absolute;touch-action:none;cursor:move}
+.stamp img{width:100%;display:block;pointer-events:none}
+.stamp.sel{outline:2px dashed var(--accent)}
+.stamp .h{display:none;position:absolute;width:40px;height:40px;border-radius:50%;background:var(--accent);
+  color:#04202e;font-style:normal;font-weight:700;place-items:center;font-size:1.1rem;touch-action:none}
+.stamp.sel .h{display:grid}
+.h-del{top:-20px;left:-20px;background:var(--danger)!important;color:#fff!important}
+.h-size{bottom:-20px;right:-20px}
+.h-rot{top:-52px;left:calc(50% - 20px)}
+
+/* Paso 3 */
+.card{background:var(--panel);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px;text-align:center}
+.card h2{margin:0}
+label{font-size:.9rem;color:var(--muted);display:block;text-align:left}
+input[type=text],input[type=url]{width:100%;min-height:60px;border-radius:var(--r);border:2px solid var(--panel2);
+  background:var(--bg);color:var(--text);font-size:1.1rem;padding:0 16px}
+input:focus{outline:none;border-color:var(--accent)}
+.big-check{font-size:3.5rem;color:var(--ok)}
+
+/* Hojas (diálogos) */
+dialog{width:min(560px,94vw);max-height:92dvh;overflow:auto;border:0;border-radius:22px;background:var(--panel);
+  color:var(--text);padding:16px;display:none;flex-direction:column;gap:12px}
+dialog[open]{display:flex}
+dialog::backdrop{background:#000b}
+.sheet-head{display:flex;align-items:center;justify-content:space-between}
+.sheet-head h2{margin:0;font-size:1.15rem}
+.tabs{display:flex;gap:6px}
+.tab{flex:1;min-height:48px;border:0;border-radius:12px;background:var(--panel2);color:var(--text);font-weight:600;cursor:pointer}
+.tab.on{background:var(--accent);color:#04202e}
+.tabpane{display:flex;flex-direction:column;gap:12px}
+.siglib{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sigitem{position:relative;border-radius:12px;overflow:hidden;cursor:pointer;border:2px solid var(--panel2)}
+.sigitem img{display:block;width:100%;height:80px;object-fit:contain}
+.sigitem .x{position:absolute;top:2px;right:2px;width:34px;height:34px;border-radius:50%;border:0;
+  background:var(--danger);color:#fff;font-weight:700}
+.checker,.sigitem,.pad{background:#fff linear-gradient(45deg,#e5e7eb 25%,transparent 25%,transparent 75%,#e5e7eb 75%),
+  linear-gradient(45deg,#e5e7eb 25%,transparent 25%,transparent 75%,#e5e7eb 75%);background-size:20px 20px;background-position:0 0,10px 10px}
+.checker{border-radius:12px;padding:8px;text-align:center}
+.checker img{max-width:100%;max-height:160px}
+.pad{width:100%;height:auto;border-radius:14px;touch-action:none;cursor:crosshair}
+.swatch{flex:0 0 56px!important;background:var(--c)!important;border:3px solid var(--panel2)}
+.swatch.on{border-color:var(--accent)}
+
+/* Espera y avisos */
+#busy{position:fixed;inset:0;background:#0f172ae6;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:14px;z-index:50}
+.spin{width:48px;height:48px;border-radius:50%;border:5px solid var(--panel2);border-top-color:var(--accent);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);max-width:90vw;background:#0b1220;
+  border:2px solid var(--accent);padding:14px 18px;border-radius:14px;z-index:60;text-align:center}
+#toast.err{border-color:var(--danger)}
+
+/* ===== Explorador de carpetas ===== */
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px;font-size:1.05rem}
+.crumbs button{background:none;border:0;color:var(--muted);font-size:1.05rem;padding:10px 8px;border-radius:10px;cursor:pointer;min-height:44px}
+.crumbs button:last-child{color:var(--text);font-weight:700}
+.crumbs span{color:var(--muted)}
+.list{display:flex;flex-direction:column;gap:6px}
+.row{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:8px 14px;border:0;border-radius:14px;
+  background:var(--panel);color:var(--text);font-size:1.05rem;text-align:left;cursor:pointer;text-decoration:none;font-family:inherit}
+.row:active{filter:brightness(1.25)}
+.row .ico{font-size:1.7rem}
+.row .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .meta{color:var(--muted);font-size:.8rem;white-space:nowrap}
+.dest{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);
+  border-radius:var(--r);padding:10px 14px;text-align:left;font-size:.95rem}
+.dest span{overflow:hidden;text-overflow:ellipsis}
+.card .lead{margin:0}
+
+/* ===== Menú ⋯ de carpetas y archivos ===== */
+.rw{display:flex;gap:6px;align-items:stretch}
+.rw .row{flex:1;min-width:0}
+.dots{flex:0 0 56px;border:0;border-radius:14px;background:var(--panel);color:var(--text);font-size:1.6rem;cursor:pointer}
+.dots:active{filter:brightness(1.3)}
+.btn.danger{background:#7f1d1d;color:#fecaca}
